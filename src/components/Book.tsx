@@ -63,9 +63,9 @@ export function Book({ page, go, close }: { page: string; go: (p: string) => voi
   };
   return (
     <Modal label="Quick Travel" onClose={close} className="book-modal">
-      <div className="book" style={{ '--paper': `url(${art('ui/parchment.webp')})` } as React.CSSProperties}>
+      <div className="book">
         <div className="book-title" style={{ backgroundImage: `url(${art('ui/region.webp')})` }}><h2>Quick Travel</h2></div>
-        <div className="pages">
+        <div className="pages" style={{ backgroundImage: `url(${art('ui/parchment.webp')})` }}>
           <div className="scroller">
             <div ref={top} tabIndex={-1} className="leaf">
               {page === '' && <>

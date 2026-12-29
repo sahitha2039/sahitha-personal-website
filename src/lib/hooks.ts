@@ -6,13 +6,16 @@ export const useReducedMotion = () => useMedia('(prefers-reduced-motion: reduce)
 
 export function useSize(ref: RefObject<HTMLElement | null>) {
   const [size, set] = useState({ w: 0, h: 0 });
+  const [el, setEl] = useState<HTMLElement | null>(null);
+  // Follow the element itself: panels unmount and return during the finale.
+  useLayoutEffect(() => { if (ref.current !== el) setEl(ref.current); });
   useLayoutEffect(() => {
-    const el = ref.current; if (!el) return;
+    if (!el) { set({ w: 0, h: 0 }); return; }
     const read = () => set((s) => (s.w === el.offsetWidth && s.h === el.offsetHeight ? s : { w: el.offsetWidth, h: el.offsetHeight }));
     read();
     const ro = new ResizeObserver(read); ro.observe(el);
     return () => ro.disconnect();
-  }, [ref]);
+  }, [el]);
   return size;
 }
 

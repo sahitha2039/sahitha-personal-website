@@ -28,7 +28,8 @@ export function Note({ onClose, onCertificate }: { onClose: () => void; onCertif
     <Modal label="A note from Sahitha" onClose={onClose} className="note-modal">
       <div className="note">
         <Art src="letter.webp" className="note-art" alt="Artemis waves beside a small deer, with the glowing fountain behind her" />
-        <div className="note-text" style={{ '--paper': `url(${art('ui/parchment.webp')})` } as React.CSSProperties}>
+        <div className="note-text">
+          <span className="note-paper" style={{ backgroundImage: `url(${art('ui/parchment.webp')})` }} aria-hidden="true" />
           {NOTE.map((p) => <p key={p}>{p}</p>)}
         </div>
       </div>

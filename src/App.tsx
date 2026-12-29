@@ -15,6 +15,9 @@ import { Certificate, Note, Satchel } from './components/Keepsakes';
 function Crossing({ id, origin, still, children }: { id: string; origin: [number, number]; still: boolean; children: ReactNode }) {
   const [old, setOld] = useState<{ id: string; el: ReactNode; origin: [number, number] } | null>(null);
   const seen = useRef({ id, el: children, origin });
+  // A second quick tap must not press whatever just appeared under the finger.
+  const [settled, setSettled] = useState(id);
+  useEffect(() => { const t = setTimeout(() => setSettled(id), 450); return () => clearTimeout(t); }, [id]);
   if (seen.current.id !== id) {
     const leaving = seen.current;
     seen.current = { id, el: children, origin };
@@ -23,7 +26,7 @@ function Crossing({ id, origin, still, children }: { id: string; origin: [number
   useEffect(() => { if (!old) return; const t = setTimeout(() => setOld(null), 520); return () => clearTimeout(t); }, [old]);
   const list = [...(old && old.id !== id ? [{ ...old, out: true }] : []), { id, el: children, origin, out: false }].sort((a, b) => a.id.localeCompare(b.id));
   return <>{list.map((l) => (
-    <div key={l.id} className={`layer ${l.out ? 'out' : 'in'} to-${id.split('-')[0]}`} inert={l.out} aria-hidden={l.out || undefined}
+    <div key={l.id} className={`layer ${l.out ? 'out' : 'in'} ${!l.out && settled !== id ? 'fresh' : ''} to-${id.split('-')[0]}`} inert={l.out} aria-hidden={l.out || undefined}
       style={{ '--ox': `${(l.out ? l.origin : origin)[0]}%`, '--oy': `${(l.out ? l.origin : origin)[1]}%` } as CSSProperties}>{l.el}</div>
   ))}</>;
 }

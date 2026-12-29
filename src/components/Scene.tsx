@@ -33,7 +33,7 @@ export function Scene({ s, act, still }: { s: GameState; act: Dispatch<Action>; 
 
   return (
     <main className="screen scene">
-      <Stage scene={c.scene} alt={`${c.name}, an illustrated part of the island`} focus={focus} fit={fit} onZoomable={setZoomable} panel={h}>
+      <Stage scene={c.scene} alt={`${c.name}, an illustrated part of the island`} focus={focus} fit={fit} onZoomable={setZoomable} panel={h} beacon={next && { at: next.at, label: next.prop, onClick: () => go(s.beat + 1) }}>
         <AmbientLayer items={c.ambient ?? []} />
         {c.extras?.map((x, i) => (
           <span key={i} className={`extra ${x.beat === s.beat ? 'greet' : ''}`} style={{ left: `${x.at[0]}%`, top: `${x.at[1]}%`, width: `${(0.092 + Math.max(0, x.at[1] - 25) * 0.00172) * 56.3 * (x.scale ?? 1)}%`, zIndex: Math.round(x.at[1] * 10) }}>

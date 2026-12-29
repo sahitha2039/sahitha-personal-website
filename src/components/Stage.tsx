@@ -11,12 +11,14 @@ interface Props {
   /** Percent of the artwork to keep in view when zoomed in. */
   focus: Point;
   fit: boolean; onZoomable?: (z: boolean) => void;
+  /** The next target. If it is out of view, an edge arrow stands in for it. */
+  beacon?: { at: Point; label: string; onClick: () => void };
   panel: number; children: ReactNode; className?: string; style?: CSSProperties;
 }
 
 /** Shows the whole picture (object-fit: contain) and places children on that same rectangle.
  *  On portrait screens it zooms to the active spot. Drag to look around, or use Fit. */
-export function Stage({ scene, nightScene, night, alt, focus, fit, onZoomable, panel, children, className = '', style }: Props) {
+export function Stage({ scene, nightScene, night, alt, focus, fit, onZoomable, beacon, panel, children, className = '', style }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const { w: vw, h: vh } = useSize(box);
   const [pan, setPan] = useState(0);
@@ -38,6 +40,9 @@ export function Stage({ scene, nightScene, night, alt, focus, fit, onZoomable, p
   const base = over > 0 ? clamp(vw / 2 - (focus[0] / 100) * w, -over, 0) : (vw - w) / 2;
   const left = over > 0 ? clamp(base + pan, -over, 0) : base;
   const y = top + (room - h) / 2;
+
+  const spot = beacon ? left + (beacon.at[0] / 100) * w : 0;
+  const side = beacon && over > 0 ? (spot < 24 ? 'l' : spot > vw - 24 ? 'r' : null) : null;
 
   useEffect(() => { onZoomable?.(zoomable); }, [zoomable, onZoomable]);
   useEffect(() => setPan(0), [focus[0], focus[1], fit, scene]);
@@ -64,6 +69,11 @@ export function Stage({ scene, nightScene, night, alt, focus, fit, onZoomable, p
           {nightScene && <img className="scene-img fade" src={art(`scenes/${nightScene}.webp`)} alt="" draggable={false} style={{ opacity: night ? 1 : 0 }} onError={(e) => { e.currentTarget.hidden = true; }} />}
           {children}
         </div>
+      )}
+      {side && beacon && (
+        <button type="button" className={`beacon ${side}`} style={{ top: Math.min(Math.max(y + (beacon.at[1] / 100) * h, top + 40), vh - panel - 110) }} onClick={beacon.onClick} aria-label={`${beacon.label}, further along the path`}>
+          <i style={{ backgroundImage: `url(${art('ui/guide-arrow.webp')})` }} /><span>{beacon.label}</span>
+        </button>
       )}
     </div>
   );
